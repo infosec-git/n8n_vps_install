@@ -1,17 +1,19 @@
 services:
-  n8n:
+  svr_n8n:
     image: n8nio/n8n:1.111.2
-    container_name: n8n
+    container_name: n8n_container
     restart: always
     ports:
       - "80:5678"
 
     environment:
       - N8N_SECURE_COOKIE=false
+      - N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true
       - N8N_EDITOR_BASE_URL=${EXTERNAL_IP}
       - WEBHOOK_URL=${EXTERNAL_IP}
+      - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
 
-      # 🔥 TASK RUNNER (BROKER)
+      # 🔥 TASK RUNNERS (BROKER)
       - N8N_RUNNERS_ENABLED=true
       - N8N_RUNNERS_MODE=external
       - N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0
@@ -21,11 +23,11 @@ services:
     volumes:
       - /root/n8n_data:/home/node/.n8n
 
-  runners:
+  task_runner:
     image: n8nio/runners:1.111.2
-    container_name: n8n_runners
+    container_name: n8n_task_runner
     restart: always
 
     environment:
-      - N8N_RUNNERS_TASK_BROKER_URI=http://n8n:5679
+      - N8N_RUNNERS_TASK_BROKER_URI=http://svr_n8n:5679
       - N8N_RUNNERS_AUTH_TOKEN=${N8N_RUNNERS_AUTH_TOKEN}
